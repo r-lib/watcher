@@ -26,8 +26,7 @@ R CMD INSTALL .
 
 # Run tests (in the R console)
 devtools::test()
-# or without devtools (package must be installed and attached;
-# NOT_CRAN=true also runs the tests that skip on aarch64):
+# or without devtools (package must be installed and attached):
 library(watcher)
 testthat::test_dir("tests/testthat")
 ```
@@ -190,5 +189,7 @@ excluded.
 Tests in `tests/testthat/test-watch.R` cover: - Basic start/stop
 lifecycle - Multiple watched paths - Callbacks with rlang-style
 formulas - Unicode/international filenames (Japanese, French, Chinese
-characters) - Error handling (negative latency) - Some tests skip on
-aarch64 unless NOT_CRAN=true
+characters) - Error handling (negative latency) - Event-asserting tests
+probe event delivery once per run (tests/testthat/helper-events.R) and
+skip on machines where the OS delivers no filesystem events (e.g. the
+CRAN macOS 13.3 x86_64 builder)
