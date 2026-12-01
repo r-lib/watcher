@@ -25,7 +25,7 @@ test_that("watcher() logs", {
 })
 
 test_that("watcher() callbacks", {
-  skip_if(R.version$arch == "aarch64" && !Sys.getenv("NOT_CRAN") == "true")
+  skip_if_events_undelivered(dir)
   x <- 0L
   w <- watcher(
     c(dir, dir2),
@@ -77,10 +77,10 @@ test_that("watcher() callbacks", {
 })
 
 test_that("watcher() reports full path for one-sided move into watched dir", {
-  skip_if(R.version$arch == "aarch64" && !Sys.getenv("NOT_CRAN") == "true")
   # Regression test for libfswatch issue #387: pre-1.22.0 the Linux inotify
   # monitor dropped the child filename from one-sided move events, reporting
   # only the watched directory path.
+  skip_if_events_undelivered(dir)
   staging <- file.path(tempdir(), "watcher-staging")
   dir.create(staging)
   src <- file.path(staging, "moved-in")
