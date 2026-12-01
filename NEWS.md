@@ -1,5 +1,7 @@
 # watcher (development version)
 
+* Fixes installation on FreeBSD and other BSD systems when building the bundled 'libfswatch' (#62, thanks @mtbakerguy).
+
 # watcher 0.2.2
 
 * Paths reported by a single callback are now always unique, with duplicate filesystem events for the same path consolidated (#55, thanks @tomjemmett).
