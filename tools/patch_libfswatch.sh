@@ -31,6 +31,9 @@
 #      events within one latency window carry no information (r-lib/watcher#55).
 #      The C API does not expose set_bubble_events(); the vendored library is
 #      compiled solely for watcher, so flipping the default is safe.
+#   5. Portable kqueue timespec - replace the Darwin-only __darwin_time_t cast
+#      with time_t so the kqueue monitor compiles on non-macOS BSD systems
+#      (r-lib/watcher#62).
 
 set -e
 
@@ -194,4 +197,20 @@ else
     exit 1
   fi
   echo -e "${GREEN}  ✓ bubble_events default enabled${NC}"
+fi
+
+# --- Patch 5: use portable time_t for the kqueue timeout ----------------------
+# __darwin_time_t is private to Darwin. POSIX specifies timespec::tv_sec as
+# time_t, which is available on macOS and the other kqueue platforms.
+KQUEUE_CPP="$LIBFSW_SRC/c++/kqueue_monitor.cpp"
+if grep -q 'ts.tv_sec = static_cast<time_t>(seconds);' "$KQUEUE_CPP" 2>/dev/null; then
+  echo -e "${GREEN}  ✓ kqueue timespec type already portable${NC}"
+else
+  sed -i.bak 's|ts.tv_sec = static_cast<__darwin_time_t>(seconds);|ts.tv_sec = static_cast<time_t>(seconds);|' "$KQUEUE_CPP"
+  rm -f "$KQUEUE_CPP.bak"
+  if ! grep -q 'ts.tv_sec = static_cast<time_t>(seconds);' "$KQUEUE_CPP"; then
+    echo "Error: failed to use time_t for kqueue timespec in $KQUEUE_CPP" >&2
+    exit 1
+  fi
+  echo -e "${GREEN}  ✓ kqueue timespec type made portable${NC}"
 fi
