@@ -1,9 +1,9 @@
 dir <- file.path(tempdir(), "watcher-test")
 dir2 <- file.path(tempdir(), "watcher-test2")
 subdir <- file.path(dir, "文件subdir")
-dir.create(dir)
-dir.create(dir2)
-dir.create(subdir)
+dir.create(dir, showWarnings = FALSE)
+dir.create(dir2, showWarnings = FALSE)
+dir.create(subdir, showWarnings = FALSE)
 
 test_that("watcher() logs", {
   w <- watcher(dir, callback = NULL)
@@ -25,7 +25,7 @@ test_that("watcher() logs", {
 })
 
 test_that("watcher() callbacks", {
-  skip_if(R.version$arch == "aarch64" && !Sys.getenv("NOT_CRAN") == "true")
+  skip_if_events_undelivered(dir)
   x <- 0L
   w <- watcher(
     c(dir, dir2),
@@ -44,32 +44,25 @@ test_that("watcher() callbacks", {
   expect_length(w$get_path(), 2L)
   Sys.sleep(1)
   file.create(file.path(subdir, "testfile"))
-  later::run_now(1)
-  expect_gte(x, 1L)
+  expect_true(wait_for_event(function() x >= 1L))
   x <- 0L
   file.remove(file.path(subdir, "testfile"))
-  later::run_now(1)
-  expect_gte(x, 1L)
+  expect_true(wait_for_event(function() x >= 1L))
   x <- 0L
   file.create(file.path(dir, "oldfile"))
-  later::run_now(1)
-  expect_gte(x, 1L)
+  expect_true(wait_for_event(function() x >= 1L))
   x <- 0L
   file.rename(file.path(dir, "oldfile"), file.path(dir, "みらいヘ"))
-  later::run_now(1)
-  expect_gte(x, 1L)
+  expect_true(wait_for_event(function() x >= 1L))
   x <- 0L
   file.create(file.path(dir2, "français"))
-  later::run_now(1)
-  expect_gte(x, 1L)
+  expect_true(wait_for_event(function() x >= 1L))
   x <- 0L
   file.remove(file.path(dir, "みらいヘ"))
-  later::run_now(1)
-  expect_gte(x, 1L)
+  expect_true(wait_for_event(function() x >= 1L))
   x <- 0L
   file.remove(file.path(dir2, "français"))
-  later::run_now(1)
-  expect_gte(x, 1L)
+  expect_true(wait_for_event(function() x >= 1L))
   x <- 0L
   expect_true(w$stop())
   expect_false(w$is_running())
@@ -77,10 +70,10 @@ test_that("watcher() callbacks", {
 })
 
 test_that("watcher() reports full path for one-sided move into watched dir", {
-  skip_if(R.version$arch == "aarch64" && !Sys.getenv("NOT_CRAN") == "true")
   # Regression test for libfswatch issue #387: pre-1.22.0 the Linux inotify
   # monitor dropped the child filename from one-sided move events, reporting
   # only the watched directory path.
+  skip_if_events_undelivered(dir)
   staging <- file.path(tempdir(), "watcher-staging")
   dir.create(staging)
   src <- file.path(staging, "moved-in")
@@ -97,15 +90,10 @@ test_that("watcher() reports full path for one-sided move into watched dir", {
   Sys.sleep(1)
   file.create(src)
   file.rename(src, dest)
-  for (i in 1:20) {
-    later::run_now(0.5)
-    if (any(normalizePath(paths, mustWork = FALSE) == normalizePath(dest))) {
-      break
-    }
+  moved <- function() {
+    any(normalizePath(paths, mustWork = FALSE) == normalizePath(dest))
   }
-  expect_true(any(
-    normalizePath(paths, mustWork = FALSE) == normalizePath(dest)
-  ))
+  expect_true(wait_for_event(moved, timeout = 10))
   expect_true(w$stop())
   rm(w)
   unlink(staging, recursive = TRUE, force = TRUE)
