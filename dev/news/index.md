@@ -2,6 +2,11 @@
 
 ## watcher (development version)
 
+- Fixes installation on FreeBSD and other BSD systems when building the
+  bundled ‘libfswatch’
+  ([\#62](https://github.com/r-lib/watcher/issues/62), thanks
+  [@mtbakerguy](https://github.com/mtbakerguy)).
+
 ## watcher 0.2.2
 
 CRAN release: 2026-11-07
