@@ -81,11 +81,11 @@ w
 #>     start: function () 
 #>     stop: function () 
 #>   Private:
-#>     path: /tmp/RtmpGTtCPA
+#>     path: /tmp/RtmpIrUM7r
 #>     running: TRUE
 #>     watch: externalptr
 w$get_path()
-#> [1] "/tmp/RtmpGTtCPA"
+#> [1] "/tmp/RtmpIrUM7r"
 w$stop()
 w$is_running()
 #> [1] FALSE
