@@ -34,99 +34,54 @@
 
 <div id="watcher" class="section level1">
 
+<p>R bindings for libfswatch, providing asynchronous, recursive filesystem monitoring.</p>
 <div class="section level2">
-<h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a></h2>
-<p><code>watcher</code> is an R package that provides R bindings for libfswatch, a cross-platform file system monitoring library. It enables asynchronous background monitoring of filesystem changes using optimal event-driven APIs for each platform (ReadDirectoryChangesW on Windows, FSEvents on macOS, inotify on Linux, kqueue on BSD, File Events Notification on Solaris/Illumos).</p>
-</div>
-<div class="section level2">
-<h2 id="build-and-test-commands">Build and Test Commands<a class="anchor" aria-label="anchor" href="#build-and-test-commands"></a></h2>
-<div class="section level3">
-<h3 id="package-development">Package Development<a class="anchor" aria-label="anchor" href="#package-development"></a></h3>
-<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># Build and check the package</span></span>
+<h2 id="commands">Commands<a class="anchor" aria-label="anchor" href="#commands"></a></h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="ex">R</span> CMD INSTALL .</span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="ex">R</span> CMD build .</span>
-<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="ex">R</span> CMD check watcher_<span class="pp">*</span>.tar.gz</span>
-<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="co"># Install from source (triggers configure script)</span></span>
-<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="ex">R</span> CMD INSTALL .</span></code></pre></div>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="ex">R</span> CMD check watcher_<span class="pp">*</span>.tar.gz</span></code></pre></div>
+<p>In the R console:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Run tests (in the R console)</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">test</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co"># or without devtools (package must be installed and attached):</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://watcher.r-lib.org">watcher</a></span><span class="op">)</span></span>
-<span><span class="fu">testthat</span><span class="fu">::</span><span class="fu"><a href="https://testthat.r-lib.org/reference/test_dir.html" class="external-link">test_dir</a></span><span class="op">(</span><span class="st">"tests/testthat"</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="single-test-execution">Single Test Execution<a class="anchor" aria-label="anchor" href="#single-test-execution"></a></h3>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># In R console</span></span>
-<span><span class="fu">testthat</span><span class="fu">::</span><span class="fu"><a href="https://testthat.r-lib.org/reference/test_file.html" class="external-link">test_file</a></span><span class="op">(</span><span class="st">"tests/testthat/test-watch.R"</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a></h3>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Generate documentation with roxygen2 (in the R console)</span></span>
+<code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">test</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu">testthat</span><span class="fu">::</span><span class="fu"><a href="https://testthat.r-lib.org/reference/test_file.html" class="external-link">test_file</a></span><span class="op">(</span><span class="st">"tests/testthat/test-watch.R"</span><span class="op">)</span></span>
 <span><span class="fu">roxygen2</span><span class="fu">::</span><span class="fu">roxygenize</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="cicd">CI/CD<a class="anchor" aria-label="anchor" href="#cicd"></a></h3>
-<p>The package uses GitHub Actions workflows in <code>.github/workflows/</code>: - <code>R-CMD-check.yaml</code>: Comprehensive R CMD check across multiple OS/R versions - <code>test-coverage.yaml</code>: Code coverage reporting - <code>pkgdown.yaml</code>: Documentation site generation - <code>pr-commands.yaml</code>: <code>/document</code> and <code>/style</code> PR comment commands</p>
-</div>
+<p>Run tests after R or native-code changes. Run <code>R CMD check</code> after build-system or vendored-source changes.</p>
 </div>
 <div class="section level2">
-<h2 id="architecture">Architecture<a class="anchor" aria-label="anchor" href="#architecture"></a></h2>
-<div class="section level3">
-<h3 id="core-components">Core Components<a class="anchor" aria-label="anchor" href="#core-components"></a></h3>
-<p><strong>R Layer (<code>R/watch.R</code>):</strong> - <code><a href="reference/watcher.html">watcher()</a></code>: Factory function that creates a <code>Watcher</code> R6 object - <code>Watcher</code>: R6 class that wraps the C interface with methods: - <code>$start()</code>: Start background monitoring - <code>$stop()</code>: Stop monitoring - <code>$is_running()</code>: Check monitor status - <code>$get_path()</code>: Get watched path(s) - The R6 class maintains a reference to the C-level FSW_HANDLE via an external pointer</p>
-<p><strong>C Layer (<code>src/</code>):</strong> - <code>watcher.c</code>: Core implementation with three main entry points: - <code>watcher_create()</code>: Initialize fswatch session with paths, callback, and latency - <code>watcher_start_monitor()</code>: Spawn detached pthread running <code>fsw_start_monitor()</code> - <code>watcher_stop_monitor()</code>: Stop the monitoring thread - <code>init.c</code>: R package initialization that: - Initializes libfswatch library - Obtains <code>execLaterNative2</code> from the ‘later’ package for async callbacks - Registers C callable methods - <code>watcher.h</code>: Header file defining structures and function signatures</p>
-<p><strong>Callback Mechanism:</strong> - File events trigger <code>process_events()</code> callback in C - Events are bundled by path and passed to R via the ‘later’ package’s <code>execLaterNative2</code> - Paths are deduplicated per callback (first occurrence kept) and copied in a single allocation; combined with the patched-in event bubbling (see Build System), paths reported by a single callback are always unique - R callbacks execute when R is idle or when <code><a href="https://later.r-lib.org/reference/run_now.html" class="external-link">later::run_now()</a></code> is called - If no callback is provided, events are printed to stdout</p>
-</div>
-<div class="section level3">
-<h3 id="build-system">Build System<a class="anchor" aria-label="anchor" href="#build-system"></a></h3>
-<p>The bundled libfswatch sources (<code>src/fswatch/</code>) are compiled <strong>directly into the package shared object</strong> alongside <code>init.c</code>/<code>watcher.c</code> — no cmake, no static archive, no separate library. Platform feature selection comes from a hand-maintained config header, not host probing.</p>
-<p><strong>Configure scripts:</strong> - <code>configure</code> (Linux/macOS/other Unix): detects a system libfswatch (<code>/usr/local</code>, <code>/usr</code>, Homebrew); if absent, sets up the in-place bundled build. Probes for <code>-latomic</code> (ARM) and adds <code>-framework CoreServices</code> (macOS), emits the <code>CXX_STD</code> line (only on R &lt; 4.3), and substitutes <code>src/Makevars.in</code> → <code>src/Makevars</code>. - <code>configure.ucrt</code> (Windows UCRT): computes only the <code>CXX_STD</code> line, substituting <code>src/Makevars.ucrt.in</code> → <code>src/Makevars.ucrt</code>. - Legacy non-UCRT Windows has no <code>configure.win</code>; it uses the static <code>src/Makevars.win</code>, and <code>Biarch: true</code> keeps the dual i386/x64 build.</p>
-<p><strong>Key pieces:</strong> - <code>src/fswatch/.../libfswatch_config.h</code>: hand-maintained; selects <code>HAVE_*</code> features from compiler platform macros (replaces the cmake/autotools probe). - <code>src/Makevars{.in,.win,.ucrt.in}</code>: declare the bundled objects and carry one portable explicit compile rule per object (no GNU-make extensions). The POSIX object list is <code>tools/fsw_objects_posix.list</code>; the Windows object list is separate because those files include <code>&lt;windows.h&gt;</code>. - <code>src/link.cpp</code>: empty <code>.cpp</code> that forces R to link with the C++ linker. - <code>tools/update_libfswatch.sh</code>: re-vendors libfswatch and regenerates the config header, object list, and Makevars; calls <code>tools/patch_libfswatch.sh</code>. - <code>tools/patch_libfswatch.sh</code>: idempotent source patches — (1) empty <code>string_utils.cpp</code> to an include-only TU: after the logging neutering its only live references are two regex-error exception messages in <code>monitor.cpp</code>, unreachable in watcher (no text filters are ever added), so those are replaced with a static message; also fixes a GCC 16 <code>-Warray-bounds</code> false positive. (2) Self-guards on the fsevents/inotify/fanotify monitors. (3) Neutering of libfswatch’s stdout/stderr/cerr logging (for the R CMD check “compiled code” policy). (4) <code>bubble_events = true</code> by default (the C API does not expose <code>set_bubble_events()</code>).</p>
-<p><strong>Key dependencies:</strong> an R C/C++ toolchain plus <code>make</code>; pthread; the ‘later’ R package. A system libfswatch is used automatically when present.</p>
-</div>
-<div class="section level3">
-<h3 id="c-standard-and-minimum-r-version">C++ Standard and Minimum R Version<a class="anchor" aria-label="anchor" href="#c-standard-and-minimum-r-version"></a></h3>
-<p>The bundled libfswatch uses <code>std::filesystem</code> (in <code>path_utils</code>, <code>poll_monitor</code>, and every monitor’s <code><a href="https://rdrr.io/r/base/scan.html" class="external-link">scan()</a></code>), which mandates <strong>C++17</strong> — there is no portable pre-C++17 substitute. Because the package now compiles libfswatch itself rather than via cmake, it relies on R’s own <code>CXX_STD = CXX17</code>, support for which was added in <strong>R 3.5.0</strong>. That is precisely why <code>DESCRIPTION</code> requires <code>R (&gt;= 3.5)</code>: it is the lowest R that can build the package (R &lt; 3.5 cannot request C++17), not an arbitrary floor. <code>configure</code>/<code>configure.ucrt</code> emit <code>CXX_STD = CXX17</code> only on R &lt; 4.3, since R &gt;= 4.3 defaults to C++17 and specifying it then trips a CRAN “drop specification unless essential” NOTE.</p>
-</div>
-<div class="section level3">
-<h3 id="event-filtering">Event Filtering<a class="anchor" aria-label="anchor" href="#event-filtering"></a></h3>
-<p>The package filters filesystem events to only report main event types (Created, Updated, Removed, Renamed) to prevent excessive callbacks. Some platforms generate events for file reads, which are intentionally excluded.</p>
-</div>
-<div class="section level3">
-<h3 id="threading-model">Threading Model<a class="anchor" aria-label="anchor" href="#threading-model"></a></h3>
-<ul><li>File monitoring runs in a detached pthread spawned by <code>watcher_start_monitor()</code>
-</li>
-<li>The thread runs <code>fsw_start_monitor()</code> which blocks until stopped</li>
-<li>Events from the monitoring thread are safely passed to R via the ‘later’ package</li>
-<li>External pointer finalizer ensures proper cleanup when Watcher objects are garbage collected</li>
+<h2 id="architecture-and-runtime-contracts">Architecture and Runtime Contracts<a class="anchor" aria-label="anchor" href="#architecture-and-runtime-contracts"></a></h2>
+<ul><li>
+<code>R/watch.R</code>: public <code><a href="reference/watcher.html">watcher()</a></code> function and R6 <code>Watcher</code> class.</li>
+<li>
+<code>src/watcher.c</code>: libfswatch sessions, monitoring thread, event filtering, and callbacks.</li>
+<li>
+<code>src/init.c</code>: library initialization, registration, and access to later’s <code>execLaterNative2</code>.</li>
+<li>Monitoring runs on a detached pthread. Never call R’s API from that thread; schedule R callbacks with <code>execLaterNative2</code>. They run when R is idle or via <code><a href="https://later.r-lib.org/reference/run_now.html" class="external-link">later::run_now()</a></code>.</li>
+<li>The external-pointer finalizer stops and destroys the native session. Preserve this cleanup and all native memory ownership when changing callback code.</li>
+<li>Watching is recursive on every platform. Report only Created, Updated, Removed, and Renamed events; deduplicate paths per callback, keeping their first occurrence. A <code>NULL</code> callback prints paths to stdout.</li>
 </ul></div>
-</div>
 <div class="section level2">
-<h2 id="platform-specific-notes">Platform-Specific Notes<a class="anchor" aria-label="anchor" href="#platform-specific-notes"></a></h2>
-<div class="section level3">
-<h3 id="windows">Windows<a class="anchor" aria-label="anchor" href="#windows"></a></h3>
-<ul><li>Uses ReadDirectoryChangesW API (always recursive)</li>
-<li>Windows latency has been specifically addressed (see NEWS.md - patch in v0.1.4.9000)</li>
-<li>Compiles the bundled libfswatch in place: UCRT via <code>Makevars.ucrt</code> (generated by <code>configure.ucrt</code>), legacy non-UCRT via the static <code>Makevars.win</code> (gcc 8.3 needs <code>-lstdc++fs</code> for <code>std::filesystem</code>); <code>Biarch: true</code> builds i386 + x64</li>
+<h2 id="native-build">Native Build<a class="anchor" aria-label="anchor" href="#native-build"></a></h2>
+<ul><li>Bundled libfswatch sources compile directly into the package shared object; do not introduce cmake, a static archive, or a separate library.</li>
+<li>Unix <code>configure</code> uses a linkable system libfswatch when available and otherwise builds the bundled sources. Set <code>WATCHER_LIBS</code> to force the bundled build. Test both configurations when changing this logic.</li>
+<li>
+<code>configure</code> and <code>configure.ucrt</code> generate <code>src/Makevars</code> and <code>src/Makevars.ucrt</code>; do not edit those outputs.</li>
+<li>
+<code>tools/update_libfswatch.sh</code> owns the vendored tree, <code>libfswatch_config.h</code>, <code>tools/fsw_objects_posix.list</code>, and <code>src/Makevars.in</code>, <code>src/Makevars.win</code>, and <code>src/Makevars.ucrt.in</code>. Change the generator rather than its outputs.</li>
+<li>Keep Makevars portable: explicit per-object compile rules, no GNU-make extensions, and <code>all</code> as the first target. POSIX and Windows object lists differ because Windows sources include <code>&lt;windows.h&gt;</code>.</li>
+<li>
+<code>src/link.cpp</code> intentionally forces linking with the C++ linker.</li>
+<li>Bundled libfswatch requires C++17 for <code>std::filesystem</code>, hence R &gt;= 3.5. Emit <code>CXX_STD = CXX17</code> only for R &lt; 4.3; newer R defaults to C++17 and CRAN flags a redundant specification.</li>
+<li>Preserve platform-specific linking: the <code>-latomic</code> probe, macOS CoreServices, and <code>-lstdc++fs</code> for legacy Windows. Windows always builds bundled libfswatch; <code>Biarch: true</code> supports legacy i386/x64 builds.</li>
 </ul></div>
-<div class="section level3">
-<h3 id="macos">macOS<a class="anchor" aria-label="anchor" href="#macos"></a></h3>
-<ul><li>Uses FSEvents API (always recursive)</li>
-<li>Links <code>-framework CoreServices</code>; can use a system libfswatch (Homebrew/MacPorts)</li>
+<div class="section level2">
+<h2 id="vendored-libfswatch">Vendored libfswatch<a class="anchor" aria-label="anchor" href="#vendored-libfswatch"></a></h2>
+<ul><li>Re-vendor with <code>tools/update_libfswatch.sh [version/commit/tag]</code>; it applies <code>tools/patch_libfswatch.sh</code> and regenerates the build files.</li>
+<li>Keep local patches idempotent and documented in the patch script rather than duplicating their details here.</li>
+<li>Preserve monitor self-guards, disabled libfswatch stdout/stderr/cerr logging (required by R CMD check), and default event bubbling. The hand-maintained config header selects features using compiler platform macros, not host probing.</li>
 </ul></div>
-<div class="section level3">
-<h3 id="linux">Linux<a class="anchor" aria-label="anchor" href="#linux"></a></h3>
-<ul><li>Uses inotify API</li>
-<li>Recursive monitoring is explicitly enabled to match Windows/macOS behavior</li>
-<li>May require -latomic on ARM architectures (Raspberry Pi)</li>
-</ul></div>
-<div class="section level3">
-<h3 id="testing">Testing<a class="anchor" aria-label="anchor" href="#testing"></a></h3>
-<p>Tests in <code>tests/testthat/test-watch.R</code> cover: - Basic start/stop lifecycle - Multiple watched paths - Callbacks with rlang-style formulas - Unicode/international filenames (Japanese, French, Chinese characters) - Error handling (negative latency) - Event-asserting tests probe event delivery once per run (tests/testthat/helper-events.R) and skip on machines where the OS delivers no filesystem events (e.g. the CRAN macOS 13.3 x86_64 builder)</p>
-</div>
+<div class="section level2">
+<h2 id="event-tests">Event Tests<a class="anchor" aria-label="anchor" href="#event-tests"></a></h2>
+<p>Filesystem events are asynchronous and platform-dependent. Use <code><a href="https://later.r-lib.org/reference/run_now.html" class="external-link">later::run_now()</a></code>, <code>wait_for_event()</code>, and <code>skip_if_events_undelivered()</code> from <code>tests/testthat/helper-events.R</code>; do not replace the delivery probe with unconditional event assertions.</p>
 </div>
 </div>
 
